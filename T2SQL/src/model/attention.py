@@ -34,5 +34,20 @@ class Head(nn.Module):
         score = F.softmax(score, dim=-1)  # (B, T, T)
         score = self.dropout(score)
         out = score @ v  # (B, T, head_size)
-        
+
         return out 
+
+class MultiHeadAttention(nn.Module):
+
+    def __init__(self, num_heads, head_size, is_causal=False):
+        super().__init__()
+        self.heads = nn.ModuleList([Head(head_size, is_causal=is_causal) for _ in range(num_heads)])
+        self.proj = nn.Linear(num_heads * head_size, d_model)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
+        out = torch.cat([h(x) for h in self.heads], dim=-1)
+        out = self.proj(out)
+        out = self.dropout(out)
+        return out
+
