@@ -29,3 +29,7 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+*.csv
+*.jsonl
+*.json
